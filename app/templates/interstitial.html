@@ -1,0 +1,25 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Conectando...</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:0;background:#0b0b0c;color:#fff}.wrap{max-width:720px;margin:0 auto;padding:24px;display:grid;place-items:center;min-height:70vh}.card{background:#141417;border:1px solid #22232a;border-radius:16px;padding:24px;text-align:center}.muted{color:#9aa0aa}</style>
+</head><body><div class="wrap"><div class="card">
+  <div class="muted">Campaña: {{ campaign }} · Vehículo: {{ vehicle }}</div>
+  <h2>Conectando con WhatsApp...</h2>
+  <p class="muted">Validando el clic.</p>
+</div></div>
+<script>
+(function(){
+  const token="{{ token }}";
+  function getCookie(n){const m=document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)');return m?m.pop():null;}
+  function setCookie(n,v){document.cookie=n+'='+v+'; path=/; max-age=31536000; samesite=lax';}
+  let cid=getCookie('cid'); if(!cid){cid=Math.random().toString(36).slice(2)+Date.now().toString(36); setCookie('cid',cid);}
+  const fpSrc=[navigator.userAgent,navigator.language,Intl.DateTimeFormat().resolvedOptions().timeZone,screen.width+'x'+screen.height+'@'+(window.devicePixelRatio||1),(navigator.hardwareConcurrency||'')].join('|');
+  async function sha256(s){const e=new TextEncoder().encode(s);const b=await crypto.subtle.digest('SHA-256',e);return Array.from(new Uint8Array(b)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+  function getGeo(){return new Promise(r=>{if(!navigator.geolocation){return r(null);}navigator.geolocation.getCurrentPosition(p=>r({lat:p.coords.latitude,lng:p.coords.longitude}),_=>r(null),{enableHighAccuracy:false,maximumAge:60000,timeout:1200});});}
+  (async()=>{const device_fp=await sha256(fpSrc);const geo_user=await getGeo();const payload={token:token,cookie_id:cid,device_fp:device_fp,geo_user:geo_user};
+    try{const res=await fetch('/api/hit/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const data=await res.json(); if(data&&data.redirect_url){window.location=data.redirect_url;} else {window.location='https://wa.me/5492616295789';}
+    }catch(e){window.location='https://wa.me/5492616295789';}})();
+})();
+</script>
+</body></html>
